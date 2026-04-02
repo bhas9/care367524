@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="항암일지">
+<meta name="theme-color" content="#0F6E56">
+<title>항암 사이클 여정</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+:root{
+  --teal:#0F6E56;--teal2:#1D9E75;--teal3:#E1F5EE;
+  --coral:#D85A30;--coral2:#FAECE7;
+  --amber:#BA7517;--amber2:#FAEEDA;
+  --gray:#888780;--gray2:#F4F2EE;--gray3:#2C2C2A;
+  --red:#A32D2D;--red2:#FCEBEB;
+  --purple:#534AB7;--purple2:#EEEDFE;
+  --white:#fff;--border:#E2DED8;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html{font-size:16px;height:100%;-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',BlinkMacSystemFont,sans-serif;background:var(--gray2);color:var(--gray3);min-height:100vh;min-height:-webkit-fill-available;overscroll-behavior:none}
+
+/* ── PAGE SYSTEM ── */
+.page{display:none;min-height:100vh;min-height:-webkit-fill-available;flex-direction:column}
+.page.on{display:flex}
+
+/* ════════════════════════════
+   SETUP PAGE
+════════════════════════════ */
+#pg-setup{background:linear-gradient(160deg,#d8f0e6 0%,#f0ede8 60%,#faeeda 100%);align-items:center;justify-content:flex-start;padding:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.setup-wrap{width:100%;max-width:480px;margin:0 auto;padding:max(32px,var(--safe-top)) 20px max(32px,var(--safe-bot))}
+.setup-logo{width:52px;height:52px;background:var(--teal3);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:16px}
+.setup-wrap h1{font-size:22px;font-weight:700;color:var(--teal);letter-spacing:-.3px}
+.setup-sub{font-size:14px;color:var(--gray);margin:5px 0 24px;line-height:1.6}
+.setup-card{background:var(--white);border-radius:18px;padding:20px;margin-bottom:12px;box-shadow:0 2px 16px rgba(0,0,0,.06)}
+.setup-section{font-size:12px;font-weight:700;color:var(--teal);letter-spacing:.5px;margin-bottom:14px;text-transform:uppercase}
+.fg{margin-bottom:13px}
+.fg:last-child{margin-bottom:0}
+.fg label{display:block;font-size:13px;color:var(--gray);margin-bottom:6px;font-weight:500}
+.fg input,.fg select{width:100%;padding:13px 14px;border:1.5px solid var(--border);border-radius:11px;font-size:16px;font-family:inherit;color:var(--gray3);background:var(--white);outline:none;-webkit-appearance:none;appearance:none;transition:border-color .18s}
+.fg input:focus,.fg select:focus{border-color:var(--teal2)}
+.fg select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.start-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:17px;background:var(--teal);color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px;letter-spacing:.2px;box-shadow:0 4px 16px rgba(15,110,86,.28);-webkit-tap-highlight-color:transparent}
+.start-btn:active{opacity:.85;transform:scale(.99)}
+.setup-notice{font-size:12px;color:var(--gray);text-align:center;margin-top:14px;line-height:1.8;padding:0 4px}
+
+/* ════════════════════════════
+   MAIN PAGE
+════════════════════════════ */
+#pg-main{background:var(--gray2)}
+
+/* ── Top header ── */
+.top-bar{background:var(--white);padding:calc(var(--safe-top) + 12px) 16px 12px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.top-bar-row1{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.top-title{font-size:15px;font-weight:700;color:var(--teal);line-height:1.2}
+.top-name{font-size:12px;color:var(--gray);margin-top:1px}
+.top-actions{display:flex;gap:6px}
+.hbtn{padding:7px 11px;border:1px solid var(--border);border-radius:8px;background:none;font-size:12px;color:var(--gray3);cursor:pointer;font-family:inherit;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.hbtn:active{background:var(--gray2)}
+.badge-row{display:flex;flex-wrap:wrap;gap:5px}
+.bx{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:4px 9px;border-radius:20px;white-space:nowrap}
+.bx-round{background:var(--purple2);color:var(--purple)}
+.bx-stage{background:#E6F1FB;color:#185FA5}
+.bx-cond{background:var(--amber2);color:var(--amber)}
+.bx-blood-ok{background:var(--teal3);color:var(--teal)}
+.bx-blood-warn{background:var(--amber2);color:var(--amber)}
+.bx-blood-bad{background:var(--red2);color:var(--red)}
+
+/* ── Day slider bar ── */
+.day-bar{background:var(--white);padding:14px 16px;border-bottom:1px solid var(--border)}
+.day-bar-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.day-big{font-size:32px;font-weight:800;color:var(--teal);line-height:1;flex-shrink:0}
+.day-suf{font-size:14px;color:var(--gray);align-self:flex-end;padding-bottom:4px}
+.day-input{width:56px;padding:6px 8px;border:2px solid var(--teal2);border-radius:9px;font-size:18px;font-weight:700;text-align:center;font-family:inherit;color:var(--teal);outline:none;-webkit-appearance:none}
+.day-date{font-size:13px;color:var(--gray);margin-left:auto;text-align:right}
+.range-wrap{position:relative}
+.day-range{width:100%;-webkit-appearance:none;appearance:none;height:7px;border-radius:4px;background:var(--border);outline:none;cursor:pointer}
+.day-range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--teal);cursor:pointer;box-shadow:0 2px 8px rgba(15,110,86,.35)}
+.day-range::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--teal);cursor:pointer;border:none}
+.range-ends{display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--gray)}
+
+/* ── Scroll content ── */
+.scroll-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(16px + var(--safe-bot));display:flex;flex-direction:column;gap:10px}
+
+/* ── Cards ── */
+.card{background:var(--white);border-radius:16px;box-shadow:0 1px 10px rgba(0,0,0,.06);overflow:hidden}
+.card-pad{padding:16px}
+.card-hd{font-size:13px;font-weight:700;color:var(--gray3);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+
+/* ── Condition banner ── */
+.cond-banner{padding:11px 14px;font-size:13px;line-height:1.6;display:none}
+.cond-banner.on{display:block}
+.cb-warn{background:var(--amber2);color:var(--amber)}
+.cb-danger{background:var(--red2);color:var(--red)}
+
+/* ── Symptom card ── */
+.sym-hero{text-align:center;padding:20px 16px 14px}
+.sym-ico{font-size:52px;display:inline-block;padding:16px;background:var(--gray2);border-radius:20px;line-height:1}
+.sym-day-title{font-size:19px;font-weight:700;margin-top:12px;margin-bottom:4px}
+.sym-stage-pill{display:inline-flex;align-items:center;font-size:12px;padding:4px 12px;border-radius:20px;background:#E6F1FB;color:#185FA5;font-weight:600}
+.sym-body{padding:0 14px 14px}
+.memo-box{background:var(--gray2);border-radius:10px;padding:13px 14px;font-size:14px;color:var(--gray);font-style:italic;min-height:46px;line-height:1.6;cursor:pointer;border:1.5px dashed var(--border);word-break:break-all;margin-bottom:12px}
+.memo-box.has{color:var(--gray3);font-style:normal;background:#faf9f6;border-style:solid;border-color:var(--teal3)}
+.sym-list{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.si{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border-radius:11px}
+.si-norm{background:var(--gray2)}
+.si-warn{background:var(--coral2)}
+.si-caution{background:var(--amber2)}
+.si-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.si-norm .si-dot{background:var(--gray)}
+.si-warn .si-dot{background:var(--coral)}
+.si-caution .si-dot{background:var(--amber)}
+.si span{font-size:14px;line-height:1.55}
+.tip-block{background:var(--teal3);border-radius:11px;padding:13px 14px}
+.tip-hd{font-size:12px;font-weight:700;color:var(--teal);margin-bottom:7px}
+.tip-row{font-size:13px;color:var(--teal);padding-left:12px;position:relative;margin-bottom:5px;line-height:1.55}
+.tip-row::before{content:"·";position:absolute;left:2px;font-weight:800}
+.warn-block{background:var(--coral2);border-radius:11px;padding:13px 14px;margin-top:9px}
+.warn-hd{font-size:12px;font-weight:700;color:var(--coral);margin-bottom:7px}
+.warn-row{font-size:13px;color:var(--coral);padding-left:16px;position:relative;margin-bottom:5px;line-height:1.55}
+.warn-row::before{content:"⚠";position:absolute;left:0;font-size:11px}
+
+/* ── Graph card ── */
+.graph-legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.gl-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray)}
+.gl-dot{width:10px;height:10px;border-radius:50%}
+.chart-area{height:210px;position:relative}
+
+/* ── Round card ── */
+.round-dots{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.rd{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;border:2px solid var(--border);color:var(--gray);flex-shrink:0}
+.rd.done{background:var(--teal);border-color:var(--teal);color:#fff}
+.rd.cur{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 0 0 4px rgba(216,90,48,.18)}
+.info-table{width:100%;border-collapse:collapse}
+.info-table tr td{padding:9px 2px;font-size:14px;border-bottom:1px solid var(--border)}
+.info-table tr:last-child td{border-bottom:none}
+.info-table .ik{color:var(--gray);font-size:13px;width:45%}
+.info-table .iv{font-weight:500;text-align:right}
+.edit-in{width:80px;padding:6px 8px;border:1.5px solid var(--teal2);border-radius:8px;font-size:14px;font-family:inherit;outline:none;text-align:right;-webkit-appearance:none}
+.edit-date{width:130px;padding:6px 8px;border:1.5px solid var(--teal2);border-radius:8px;font-size:13px;font-family:inherit;outline:none}
+.penalty-txt{color:var(--coral);font-size:13px;font-weight:600}
+
+/* ── Bottom notice ── */
+.bottom-notice{font-size:12px;color:var(--gray);text-align:center;line-height:1.9;padding:4px 8px}
+
+/* ── Modal overlay ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.46);z-index:200;align-items:flex-end;justify-content:center}
+.overlay.on{display:flex}
+.sheet{background:var(--white);border-radius:22px 22px 0 0;padding:20px 16px calc(20px + var(--safe-bot));width:100%;max-width:480px;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sheet-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sheet-title{font-size:17px;font-weight:700}
+.x-btn{font-size:24px;color:var(--gray);cursor:pointer;padding:4px;line-height:1;background:none;border:none}
+.modal-ta{width:100%;border:1.5px solid var(--border);border-radius:11px;padding:13px;font-size:15px;font-family:inherit;resize:none;min-height:120px;line-height:1.7;color:var(--gray3);outline:none;-webkit-appearance:none}
+.modal-ta:focus{border-color:var(--teal2)}
+.modal-btn{width:100%;padding:15px;background:var(--teal);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:12px;letter-spacing:.2px}
+.modal-btn:active{opacity:.86}
+
+/* ── Settings sheet ── */
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.set-row:last-child{border-bottom:none}
+.set-key{font-size:14px;color:var(--gray)}
+.set-in{width:80px;padding:7px 9px;border:1.5px solid var(--teal2);border-radius:9px;font-size:15px;font-family:inherit;outline:none;text-align:right;-webkit-appearance:none}
+.set-select{padding:7px 28px 7px 10px;border:1.5px solid var(--teal2);border-radius:9px;font-size:14px;font-family:inherit;outline:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%230F6E56' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:var(--white)}
+.set-date{padding:7px 9px;border:1.5px solid var(--teal2);border-radius:9px;font-size:13px;font-family:inherit;outline:none}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:calc(24px + var(--safe-bot));left:50%;transform:translateX(-50%);background:#2c2c2a;color:#fff;padding:11px 22px;border-radius:22px;font-size:14px;opacity:0;pointer-events:none;z-index:999;transition:opacity .28s;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.22)}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════
+     SETUP PAGE
+═══════════════════════════════════ -->
+<div id="pg-setup" class="page on">
+  <div class="setup-wrap">
+    <div class="setup-logo">🌿</div>
+    <h1>항암 사이클 여정</h1>
+    <p class="setup-sub">치료 일정과 예상 증상을 함께 기록하는<br>개인 항암 다이어리입니다.</p>
+
+    <div class="setup-card">
+      <div class="setup-section">환자 정보</div>
+      <div class="fg">
+        <label>이름 (또는 별명)</label>
+        <input type="text" id="s-name" placeholder="예) 엄마" maxlength="20">
+      </div>
+      <div class="fg-row">
+        <div class="fg">
+          <label>성별</label>
+          <select id="s-gender">
+            <option value="female">여성</option>
+            <option value="male">남성</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>나이</label>
+          <input type="number" id="s-age" placeholder="52" min="1" max="120" inputmode="numeric">
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-section">항암 정보</div>
+      <div class="fg">
+        <label>항암 요법</label>
+        <select id="s-regimen">
+          <option value="FOLFOX+Avastin">FOLFOX + Avastin (베바시주맙)</option>
+          <option value="FOLFOX">FOLFOX (옥살리플라틴 + 5-FU)</option>
+          <option value="FOLFIRI">FOLFIRI (이리노테칸 + 5-FU)</option>
+          <option value="FOLFIRI+Avastin">FOLFIRI + Avastin</option>
+          <option value="AC-T">AC-T (유방암)</option>
+          <option value="TC">TC (Taxotere + Cyclophosphamide)</option>
+          <option value="Carboplatin+Taxol">Carboplatin + Taxol</option>
+          <option value="Xeloda">Xeloda (카페시타빈, 경구)</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+      <div class="fg-row3">
+        <div class="fg">
+          <label>현재 회차</label>
+          <input type="number" id="s-round" value="1" min="1" max="24" inputmode="numeric">
+        </div>
+        <div class="fg">
+          <label>사이클 길이</label>
+          <select id="s-cycle">
+            <option value="14">14일</option>
+            <option value="21">21일</option>
+            <option value="28">28일</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>현재 일차</label>
+          <input type="number" id="s-day" value="1" min="1" max="28" inputmode="numeric">
+        </div>
+      </div>
+      <div class="fg">
+        <label>이번 회차 시작일</label>
+        <input type="date" id="s-date">
+      </div>
+    </div>
+
+    <button class="start-btn" onclick="doStart()">
+      <span>시작하기</span>
+      <span style="font-size:20px">→</span>
+    </button>
+    <p class="setup-notice">
+      🔒 입력 정보는 이 기기에만 저장됩니다.<br>
+      서버나 외부로 전송되지 않습니다.<br>
+      ⚕️ 이 앱은 일반적인 참고 정보 제공용입니다.
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     MAIN PAGE
+═══════════════════════════════════ -->
+<div id="pg-main" class="page">
+
+  <!-- Top header -->
+  <div class="top-bar">
+    <div class="top-bar-row1">
+      <div>
+        <div class="top-title" id="top-title">항암 사이클 여정</div>
+        <div class="top-name" id="top-name">—</div>
+      </div>
+      <div class="top-actions">
+        <button class="hbtn" onclick="openSettings()">⚙️ 설정</button>
+        <button class="hbtn" onclick="goSetup()">✏️ 정보수정</button>
+      </div>
+    </div>
+    <div class="badge-row">
+      <span class="bx bx-round" id="bx-round">—</span>
+      <span class="bx bx-stage" id="bx-stage">—</span>
+      <span class="bx bx-cond" id="bx-cond">—</span>
+      <span class="bx bx-blood-ok" id="bx-blood">—</span>
+    </div>
+  </div>
+
+  <!-- Day slider bar -->
+  <div class="day-bar">
+    <div class="day-bar-top">
+      <input type="number" class="day-input" id="day-input" min="1" max="28" value="1"
+             inputmode="numeric" onchange="setDay(+this.value)" oninput="setDay(+this.value)">
+      <span class="day-suf">일차</span>
+      <span class="day-date" id="day-date-lbl"></span>
+    </div>
+    <div class="range-wrap">
+      <input type="range" class="day-range" id="day-range" min="1" max="14" value="1"
+             oninput="setDay(+this.value)">
+    </div>
+    <div class="range-ends"><span>Day 1</span><span id="range-max">Day 14</span></div>
+  </div>
+
+  <!-- Scrollable body -->
+  <div class="scroll-body">
+
+    <!-- Round warning banners -->
+    <div class="cond-banner cb-warn card" id="banner-warn" style="border-radius:12px">
+      ⚠️ <strong>3~5회차 누적 피로 구간</strong> — 충분한 휴식과 영양 섭취가 더욱 중요합니다.
+    </div>
+    <div class="cond-banner cb-danger card" id="banner-danger" style="border-radius:12px">
+      🚨 <strong>6회차 이상 — 누적 체력 저하</strong> — 혈액검사 수치를 주의 깊게 모니터링하세요.
+    </div>
+
+    <!-- Symptom card -->
+    <div class="card">
+      <div class="sym-hero">
+        <div class="sym-ico" id="sym-ico">🌿</div>
+        <div class="sym-day-title" id="sym-title">Day 1: 주요 증상</div>
+        <div style="margin-top:6px"><span class="sym-stage-pill" id="sym-stage-pill">—</span></div>
+      </div>
+      <div class="sym-body">
+        <div class="memo-box" id="memo-box" onclick="openMemo()">
+          + 오늘 메모 남기기 (탭하여 입력)
+        </div>
+        <div class="sym-list" id="sym-list"></div>
+        <div class="tip-block">
+          <div class="tip-hd">💡 오늘의 관리 포인트</div>
+          <div id="tip-list"></div>
+        </div>
+        <div class="warn-block" id="warn-block" style="display:none">
+          <div class="warn-hd">즉시 병원 연락 기준</div>
+          <div id="warn-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graph card -->
+    <div class="card card-pad">
+      <div class="card-hd">📈 사이클 컨디션 예측</div>
+      <div class="graph-legend">
+        <div class="gl-item"><div class="gl-dot" style="background:#1D9E75"></div>예상 컨디션</div>
+        <div class="gl-item"><div class="gl-dot" style="background:#D85A30"></div>현재 위치</div>
+      </div>
+      <div class="chart-area"><canvas id="chart"></canvas></div>
+      <div id="graph-note" style="font-size:11px;color:var(--gray);margin-top:8px;line-height:1.7"></div>
+    </div>
+
+    <!-- Round card -->
+    <div class="card card-pad">
+      <div class="card-hd">🔄 회차 진행 현황</div>
+      <div class="round-dots" id="round-dots"></div>
+      <table class="info-table">
+        <tr><td class="ik">항암 요법</td><td class="iv" id="inf-reg">—</td></tr>
+        <tr><td class="ik">현재 회차</td>
+          <td class="iv"><input class="edit-in" type="number" id="inf-round" min="1" max="24" inputmode="numeric" onchange="updateField('round',+this.value)"> 회차</td></tr>
+        <tr><td class="ik">사이클 길이</td><td class="iv" id="inf-cycle">—</td></tr>
+        <tr><td class="ik">치료 시작일</td>
+          <td class="iv"><input class="edit-date" type="date" id="inf-date" onchange="updateField('startDate',this.value)"></td></tr>
+        <tr><td class="ik">체력 보정</td><td class="iv penalty-txt" id="inf-pen">—</td></tr>
+      </table>
+    </div>
+
+    <div class="bottom-notice">
+      ⚕️ 이 앱은 일반적인 참고 정보를 제공합니다.<br>
+      증상이 심하거나 이상 증상 시 반드시 의료진에게 문의하세요.<br>
+      🔒 모든 데이터는 이 기기 브라우저에만 저장됩니다.
+    </div>
+
+  </div><!-- /scroll-body -->
+</div><!-- /pg-main -->
+
+<!-- ═══════ MEMO MODAL ═══════ -->
+<div class="overlay" id="ov-memo" onclick="if(event.target===this)closeMemo()">
+  <div class="sheet">
+    <div class="sheet-hd">
+      <div class="sheet-title" id="memo-title">메모</div>
+      <button class="x-btn" onclick="closeMemo()">✕</button>
+    </div>
+    <textarea class="modal-ta" id="memo-ta" placeholder="오늘 느낀 점, 증상, 식사, 기분 등을 자유롭게 기록하세요..."></textarea>
+    <button class="modal-btn" onclick="saveMemo()">저장</button>
+  </div>
+</div>
+
+<!-- ═══════ SETTINGS MODAL ═══════ -->
+<div class="overlay" id="ov-settings" onclick="if(event.target===this)closeSettings()">
+  <div class="sheet">
+    <div class="sheet-hd">
+      <div class="sheet-title">⚙️ 설정</div>
+      <button class="x-btn" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="set-row">
+      <span class="set-key">이름</span>
+      <input class="set-in" type="text" id="set-name" maxlength="20" onchange="updateField('name',this.value)" style="width:120px;text-align:left">
+    </div>
+    <div class="set-row">
+      <span class="set-key">성별</span>
+      <select class="set-select" id="set-gender" onchange="updateField('gender',this.value)">
+        <option value="female">여성</option>
+        <option value="male">남성</option>
+      </select>
+    </div>
+    <div class="set-row">
+      <span class="set-key">나이</span>
+      <input class="set-in" type="number" id="set-age" min="1" max="120" inputmode="numeric" onchange="updateField('age',+this.value)">
+    </div>
+    <div class="set-row">
+      <span class="set-key">항암 요법</span>
+      <select class="set-select" id="set-regimen" onchange="updateField('regimen',this.value)">
+        <option value="FOLFOX+Avastin">FOLFOX+Avastin</option>
+        <option value="FOLFOX">FOLFOX</option>
+        <option value="FOLFIRI">FOLFIRI</option>
+        <option value="FOLFIRI+Avastin">FOLFIRI+Avastin</option>
+        <option value="AC-T">AC-T</option>
+        <option value="TC">TC</option>
+        <option value="Carboplatin+Taxol">Carboplatin+Taxol</option>
+        <option value="Xeloda">Xeloda</option>
+        <option value="기타">기타</option>
+      </select>
+    </div>
+    <div class="set-row">
+      <span class="set-key">현재 회차</span>
+      <input class="set-in" type="number" id="set-round" min="1" max="24" inputmode="numeric" onchange="updateField('round',+this.value)">
+    </div>
+    <div class="set-row">
+      <span class="set-key">사이클 길이</span>
+      <select class="set-select" id="set-cycle" onchange="updateField('cycleLen',+this.value)">
+        <option value="14">14일</option>
+        <option value="21">21일</option>
+        <option value="28">28일</option>
+      </select>
+    </div>
+    <div class="set-row">
+      <span class="set-key">치료 시작일</span>
+      <input class="set-date" type="date" id="set-date" onchange="updateField('startDate',this.value)">
+    </div>
+    <button class="modal-btn" style="margin-top:18px;background:#e74c3c" onclick="clearData()">🗑 데이터 초기화</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════
+// DAY DATA
+// ════════════════════════════════════════
+const BASE_COND=[null,65,60,55,42,35,30,32,38,45,55,65,75,85,92,95,96,97,97,97,97,97,97,97,97,97,97,97,97];
+const DAY_TPL=[null,
+  {ico:"❄️",stage:"항암 주입",sym:[{t:"찬 자극 시 전기 느낌·통증 (말초신경)",w:1},{t:"가벼운 구역감",w:0},{t:"주사 부위 불편감",w:0}],tips:["찬 음료·음식·금속 접촉 금지 (약 1주일)","외출 시 장갑·두꺼운 양말 착용","항구토제 처방대로 복용","수분 충분히 섭취"],warns:[]},
+  {ico:"❄️",stage:"항암 주입 + 펌프 유지",sym:[{t:"찬 자극 예민 지속",w:1},{t:"구역·울렁거림",w:2},{t:"피로감 시작",w:0}],tips:["펌프 줄 꺾이지 않도록 주의","소량씩 자주 드세요","실온 음식·음료만"],warns:[]},
+  {ico:"🧊",stage:"펌프 제거일",sym:[{t:"찬 자극 예민 여전히 있음",w:1},{t:"구역감",w:2},{t:"경미한 피로",w:0}],tips:["펌프 제거 후 주사 부위 이상 시 즉시 연락","구강점막 자극 주의","충분한 수면"],warns:[]},
+  {ico:"😔",stage:"부작용 최고조기",sym:[{t:"구역·구토 심화",w:1},{t:"극심한 피로",w:2},{t:"식욕부진",w:0},{t:"손발 저림",w:0}],tips:["죽·미음 등 부드러운 음식","수분 하루 1.5L 이상","무리한 활동 피하기"],warns:["구토 12시간 이상 지속 → 즉시 연락"]},
+  {ico:"😔",stage:"부작용 최고조기",sym:[{t:"구역·구토 최고조",w:1},{t:"피로 최고조",w:2},{t:"식욕 거의 없음",w:0},{t:"두통·어지러움",w:0}],tips:["미지근한 보리차·물 조금씩","충분히 쉬세요","음악·가벼운 독서로 기분 전환"],warns:["38°C 이상 발열 → 즉시 병원 연락","구토 24시간 이상 → 연락"]},
+  {ico:"😔",stage:"부작용 최고조기",sym:[{t:"극심한 피로·무기력",w:2},{t:"구역 서서히 완화",w:0},{t:"구강점막 불편감",w:2},{t:"변비 또는 설사",w:0}],tips:["부드러운 칫솔·알코올 없는 가글","자극적·짠 음식 피하기","손 위생 철저히"],warns:["발열·오한 → 즉시 병원","구강 출혈 → 즉시 연락"]},
+  {ico:"🛡️",stage:"면역 최저기 진입",sym:[{t:"백혈구 감소 시작",w:1},{t:"피로 지속",w:2},{t:"빈혈 증상 (어지러움)",w:2}],tips:["사람 많은 곳 피하기","마스크 착용","날 음식(회·육회) 삼가"],warns:["38°C 이상 발열 → 즉시 응급실","비정상 출혈·과도한 멍 → 연락"]},
+  {ico:"🛡️",stage:"면역 최저기 (나디르)",sym:[{t:"백혈구 최저점 근접",w:1},{t:"감기 유사 증상",w:2},{t:"피로 지속",w:0}],tips:["철저한 손 위생","외출 후 즉시 손 씻기·가글","가족 감염자 있으면 접촉 최소화"],warns:["발열·오한·몸살 → 즉시 병원 (G-CSF 필요 가능)"]},
+  {ico:"🛡️",stage:"면역 최저기 (나디르)",sym:[{t:"백혈구 최저 구간",w:1},{t:"피로 여전히 있음",w:2},{t:"식욕 서서히 회복",w:0}],tips:["충분한 단백질 섭취 (두부·달걀·닭가슴살)","영양가 있는 부드러운 음식","가벼운 스트레칭 가능"],warns:["이 시기 발열은 패혈증 위험 — 즉시 연락"]},
+  {ico:"🌱",stage:"회복 시작",sym:[{t:"피로 서서히 완화",w:0},{t:"식욕 회복",w:0},{t:"혈구 수치 상승 중",w:0}],tips:["서서히 활동량 늘리기 (짧은 산책)","균형 잡힌 식사 시작","다음 혈액검사 준비"],warns:[]},
+  {ico:"🌱",stage:"회복기",sym:[{t:"컨디션 점차 개선",w:0},{t:"식욕 거의 정상",w:0},{t:"말초신경 잔류 증상 가능",w:2}],tips:["가벼운 걷기 운동 권장","주변 사람들과 대화·교류"],warns:[]},
+  {ico:"🌿",stage:"회복기",sym:[{t:"컨디션 좋아짐",w:0},{t:"일상 활동 대부분 가능",w:0}],tips:["규칙적인 운동 유지","영양가 있는 식사","숙면 챙기기"],warns:[]},
+  {ico:"✨",stage:"다음 사이클 준비",sym:[{t:"거의 정상 컨디션",w:0},{t:"다음 항암 전 검사 예정",w:2}],tips:["혈액검사 결과 확인","의료진과 다음 일정 조율","충분한 영양 및 휴식"],warns:[]},
+  {ico:"✨",stage:"다음 사이클 대기",sym:[{t:"컨디션 회복 완료",w:0},{t:"다음 사이클 준비",w:0}],tips:["충분한 휴식","즐거운 활동으로 기분 전환","가족·친구와 함께하는 시간"],warns:[]}
+];
+
+// ════════════════════════════════════════
+// CONDITION FORMULA
+// ════════════════════════════════════════
+function roundPenalty(r){
+  const t=[0,0,0.07,0.13,0.18,0.22,0.25,0.27];
+  return r<t.length?t[r]:Math.min(0.30,0.27+(r-7)*0.01);
+}
+function agePenalty(a){
+  return a<40?0:a<55?0.03:a<65?0.06:a<75?0.10:0.14;
+}
+function baseCond(day,cycleLen){
+  if(day<BASE_COND.length) return BASE_COND[day]||65;
+  const t=(day-14)/Math.max(1,cycleLen-14);
+  return Math.round(92+t*6);
+}
+function calcCond(day,round,age,cycleLen){
+  const b=baseCond(day,cycleLen);
+  return Math.round(b*(1-roundPenalty(round))*(1-agePenalty(age)));
+}
+function bloodStatus(day){
+  if(day<=6) return{t:"백혈구 정상",c:"bx-blood-ok"};
+  if(day<=10) return{t:"백혈구 주의",c:"bx-blood-warn"};
+  if(day<=12) return{t:"백혈구 회복 중",c:"bx-blood-ok"};
+  return{t:"백혈구 정상",c:"bx-blood-ok"};
+}
+
+// ════════════════════════════════════════
+// STORAGE
+// ════════════════════════════════════════
+const KEY='chemo_v4';
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
+function clearData(){
+  if(!confirm('모든 데이터를 초기화할까요? 메모와 설정이 모두 삭제됩니다.')) return;
+  localStorage.removeItem(KEY);
+  location.reload();
+}
+
+// ════════════════════════════════════════
+// GLOBAL STATE
+// ════════════════════════════════════════
+let S=null; // {name,gender,age,regimen,round,cycleLen,day,startDate,memos:{}}
+let chartInst=null;
+
+// ════════════════════════════════════════
+// SETUP
+// ════════════════════════════════════════
+function doStart(){
+  const name=(document.getElementById('s-name').value.trim())||'환자';
+  const gender=document.getElementById('s-gender').value;
+  const age=parseInt(document.getElementById('s-age').value)||50;
+  const regimen=document.getElementById('s-regimen').value;
+  const round=parseInt(document.getElementById('s-round').value)||1;
+  const cycleLen=parseInt(document.getElementById('s-cycle').value)||14;
+  const day=Math.max(1,Math.min(parseInt(document.getElementById('s-day').value)||1,cycleLen));
+  const startDate=document.getElementById('s-date').value||today();
+  S={name,gender,age,regimen,round,cycleLen,day,startDate,memos:{}};
+  save(S);
+  showMain();
+}
+function goSetup(){
+  // Pre-fill from current state
+  if(S){
+    document.getElementById('s-name').value=S.name||'';
+    document.getElementById('s-gender').value=S.gender||'female';
+    document.getElementById('s-age').value=S.age||'';
+    document.getElementById('s-regimen').value=S.regimen||'FOLFOX+Avastin';
+    document.getElementById('s-round').value=S.round||1;
+    document.getElementById('s-cycle').value=S.cycleLen||14;
+    document.getElementById('s-day').value=S.day||1;
+    document.getElementById('s-date').value=S.startDate||today();
+  }
+  document.getElementById('pg-main').classList.remove('on');
+  document.getElementById('pg-setup').classList.add('on');
+}
+function today(){return new Date().toISOString().split('T')[0]}
+
+// ════════════════════════════════════════
+// MAIN
+// ════════════════════════════════════════
+function showMain(){
+  document.getElementById('pg-setup').classList.remove('on');
+  document.getElementById('pg-main').classList.add('on');
+  initMain();
+}
+function initMain(){
+  if(!S) return;
+  document.getElementById('top-title').textContent='항암 사이클 여정 ('+S.regimen+')';
+  document.getElementById('top-name').textContent=S.name+'님 · '+S.age+'세 · '+S.round+'회차';
+  document.getElementById('day-range').max=S.cycleLen;
+  document.getElementById('range-max').textContent='Day '+S.cycleLen;
+  document.getElementById('inf-reg').textContent=S.regimen;
+  document.getElementById('inf-cycle').textContent=S.cycleLen+'일';
+  document.getElementById('inf-round').value=S.round;
+  document.getElementById('inf-date').value=S.startDate||'';
+  renderRoundDots();
+  syncSettingsForm();
+  setDay(S.day,true);
+}
+
+function setDay(day,skipSave){
+  if(!S) return;
+  day=Math.max(1,Math.min(Math.round(day)||1,S.cycleLen));
+  S.day=day;
+  document.getElementById('day-range').value=day;
+  document.getElementById('day-input').value=day;
+
+  // Date label
+  if(S.startDate){
+    const d=new Date(S.startDate);
+    d.setDate(d.getDate()+day-1);
+    const dn=['일','월','화','수','목','금','토'];
+    document.getElementById('day-date-lbl').textContent=(d.getMonth()+1)+'/'+ d.getDate()+'('+dn[d.getDay()]+')';
+  }
+
+  const cond=calcCond(day,S.round,S.age,S.cycleLen);
+  const rp=Math.round(roundPenalty(S.round)*100);
+  const ap=Math.round(agePenalty(S.age)*100);
+  const pen=rp+ap;
+
+  // Badges
+  const blood=bloodStatus(day);
+  document.getElementById('bx-round').textContent=S.round+'회차 · Day '+day;
+  const tmpl=day<DAY_TPL.length?DAY_TPL[day]:DAY_TPL[DAY_TPL.length-1];
+  document.getElementById('bx-stage').textContent=tmpl.stage;
+  document.getElementById('bx-cond').textContent='컨디션 '+cond+'%';
+  const bEl=document.getElementById('bx-blood');
+  bEl.textContent=blood.t;
+  bEl.className='bx '+blood.c;
+
+  // Banners
+  document.getElementById('banner-warn').classList.toggle('on',S.round>=3&&S.round<=5);
+  document.getElementById('banner-danger').classList.toggle('on',S.round>=6);
+
+  // Sym card
+  document.getElementById('sym-ico').textContent=tmpl.ico;
+  document.getElementById('sym-title').textContent='Day '+day+': 주요 증상';
+  document.getElementById('sym-stage-pill').textContent=tmpl.stage;
+
+  // Memo
+  const memo=(S.memos&&S.memos['d'+day])||'';
+  const mEl=document.getElementById('memo-box');
+  mEl.textContent=memo?'✏️ '+memo:'+ 오늘 메모 남기기 (탭하여 입력)';
+  mEl.className='memo-box'+(memo?' has':'');
+
+  // Symptoms
+  const sl=document.getElementById('sym-list');
+  sl.innerHTML='';
+  const syms=[...tmpl.sym];
+  // Gender note
+  if(S.gender==='female'&&day>=2&&day<=6) syms.push({t:'여성은 이 시기 오심이 더 강하게 나타날 수 있습니다',w:2});
+  if(S.round>=4&&day>=5&&day<=10) syms.push({t:'누적 피로 — 회차가 높아 회복이 더 느릴 수 있습니다',w:2});
+  syms.forEach(s=>{
+    const el=document.createElement('div');
+    el.className='si '+(s.w===1?'si-warn':s.w===2?'si-caution':'si-norm');
+    el.innerHTML='<div class="si-dot"></div><span>'+s.t+'</span>';
+    sl.appendChild(el);
+  });
+
+  // Tips
+  const tl=document.getElementById('tip-list');
+  tl.innerHTML='';
+  const tips=[...tmpl.tips];
+  if(S.round>=3) tips.push('고회차 누적 체력 저하 — 무리하지 않는 것이 가장 중요합니다');
+  tips.forEach(t=>{const el=document.createElement('div');el.className='tip-row';el.textContent=t;tl.appendChild(el)});
+
+  // Warns
+  const wb=document.getElementById('warn-block');
+  const wl=document.getElementById('warn-list');
+  const warns=[...(tmpl.warns||[])];
+  if(S.round>=4&&day>=6&&day<=11) warns.push('고회차 면역 저하 — 경미한 증상도 즉시 의료진에게 보고하세요');
+  if(warns.length){
+    wb.style.display='block';
+    wl.innerHTML='';
+    warns.forEach(w=>{const el=document.createElement('div');el.className='warn-row';el.textContent=w;wl.appendChild(el)});
+  } else wb.style.display='none';
+
+  // Info table
+  document.getElementById('inf-round').value=S.round;
+  document.getElementById('inf-pen').textContent='-'+pen+'% (회차 -'+rp+'% + 연령 -'+ap+'%)';
+
+  // Graph
+  buildChart(day);
+  document.getElementById('graph-note').textContent=
+    '* '+S.round+'회차 기준 보정 적용 (-'+pen+'%). '+(pen>0?'누적 회차에 따라 컨디션이 저하됩니다.':'1회차 기준 예상치입니다.');
+
+  if(!skipSave) save(S);
+}
+
+// ════════════════════════════════════════
+// CHART
+// ════════════════════════════════════════
+function buildChart(cur){
+  const labels=[],data=[],pc=[],ps=[];
+  for(let d=1;d<=S.cycleLen;d++){
+    labels.push('D'+d);
+    data.push(calcCond(d,S.round,S.age,S.cycleLen));
+    pc.push(d===cur?'#D85A30':'rgba(29,158,117,.75)');
+    ps.push(d===cur?9:4);
+  }
+  const ctx=document.getElementById('chart').getContext('2d');
+  if(chartInst) chartInst.destroy();
+  chartInst=new Chart(ctx,{
+    type:'line',
+    data:{labels,datasets:[{
+      data,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,.08)',
+      fill:true,tension:0.42,
+      pointBackgroundColor:pc,pointRadius:ps,pointHoverRadius:9,borderWidth:2.5
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' 컨디션 '+c.raw+'%'}}},
+      scales:{
+        y:{min:0,max:100,ticks:{callback:v=>v+'%',stepSize:25,font:{size:11}},grid:{color:'rgba(0,0,0,.04)'}},
+        x:{ticks:{font:{size:10},maxRotation:0,maxTicksLimit:8},grid:{display:false}}
+      }
+    }
+  });
+}
+
+// ════════════════════════════════════════
+// ROUND DOTS
+// ════════════════════════════════════════
+function renderRoundDots(){
+  const el=document.getElementById('round-dots');
+  el.innerHTML='';
+  const total=Math.max(S.round+2,8);
+  for(let i=1;i<=total;i++){
+    const d=document.createElement('div');
+    d.className='rd'+(i<S.round?' done':i===S.round?' cur':'');
+    d.textContent=i;
+    el.appendChild(d);
+  }
+}
+
+// ════════════════════════════════════════
+// MEMO
+// ════════════════════════════════════════
+function openMemo(){
+  if(!S) return;
+  document.getElementById('memo-title').textContent='Day '+S.day+' 메모';
+  document.getElementById('memo-ta').value=(S.memos&&S.memos['d'+S.day])||'';
+  document.getElementById('ov-memo').classList.add('on');
+  setTimeout(()=>document.getElementById('memo-ta').focus(),300);
+}
+function closeMemo(){document.getElementById('ov-memo').classList.remove('on')}
+function saveMemo(){
+  if(!S.memos) S.memos={};
+  S.memos['d'+S.day]=document.getElementById('memo-ta').value.trim();
+  save(S);
+  closeMemo();
+  setDay(S.day,true);
+  toast('메모 저장됨 ✓');
+}
+
+// ════════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════════
+function openSettings(){
+  syncSettingsForm();
+  document.getElementById('ov-settings').classList.add('on');
+}
+function closeSettings(){document.getElementById('ov-settings').classList.remove('on')}
+function syncSettingsForm(){
+  if(!S) return;
+  document.getElementById('set-name').value=S.name||'';
+  document.getElementById('set-gender').value=S.gender||'female';
+  document.getElementById('set-age').value=S.age||'';
+  document.getElementById('set-regimen').value=S.regimen||'FOLFOX+Avastin';
+  document.getElementById('set-round').value=S.round||1;
+  document.getElementById('set-cycle').value=S.cycleLen||14;
+  document.getElementById('set-date').value=S.startDate||'';
+}
+function updateField(key,val){
+  if(!S) return;
+  S[key]=val;
+  if(key==='cycleLen'){
+    S.day=Math.min(S.day,val);
+    document.getElementById('day-range').max=val;
+    document.getElementById('range-max').textContent='Day '+val;
+  }
+  if(key==='round') renderRoundDots();
+  save(S);
+  document.getElementById('top-name').textContent=S.name+'님 · '+S.age+'세 · '+S.round+'회차';
+  document.getElementById('top-title').textContent='항암 사이클 여정 ('+S.regimen+')';
+  document.getElementById('inf-reg').textContent=S.regimen;
+  document.getElementById('inf-cycle').textContent=S.cycleLen+'일';
+  setDay(S.day,true);
+  toast('저장됨 ✓');
+}
+
+// ════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('on');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2300);
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('s-date').value=today();
+  S=load();
+  if(S&&S.name){
+    showMain();
+  } else {
+    document.getElementById('pg-setup').classList.add('on');
+  }
+});
+</script>
+</body>
+</html>
